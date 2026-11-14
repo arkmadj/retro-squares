@@ -1,6 +1,6 @@
 # Retro Squares
 
-Retro Squares is a collection of real-time, two-player retro games with a green-on-black CRT look. It's built with TanStack Start and runs on Cloudflare Workers.
+Retro Squares is a collection of real-time, two-player retro games with a retro CRT look, chiptune music and sound effects. It's built with TanStack Start and runs on Cloudflare Workers.
 
 **Live demo:** https://retro-squares.ahmadjinadu.com
 
@@ -16,10 +16,20 @@ Retro Squares is a collection of real-time, two-player retro games with a green-
 ## How To Play Pong
 
 1. Open the home page and press **Play**, or go to `/pong`.
-2. Press **Create room** and share the link or the room code with a second player. They can open the link, or press **Join room** and enter the code (or paste the link).
+2. Press **Create room** and share the link or the room code with a second player (the copy button puts the code on your clipboard). They can open the link, or press **Join room** and enter the code or paste the link. Codes aren't case-sensitive, and spaces, hyphens and `%20` or `+` from a copied link are ignored.
 3. Move your bat with `←` / `→` or `A` / `D`. On touch devices, hold the on-screen `←` / `→` buttons.
 4. When a player misses the ball, the other player scores a point. The first to 5 points wins, and both players press **Rematch** to start a new game.
 5. Press **Leave room** at any time to go back to the menu. During a game you have to press it twice, because leaving ends the game for your opponent.
+
+## Settings
+
+The toggles in the top corners of every page control how the game looks and sounds. On phones, they move into the game menu on the Pong screen.
+
+- **Theme** — Dark, Light or Green. On your first visit the theme matches your system's light or dark setting.
+- **CRT effect** — Turns the CRT screen effect on or off. It's on by default.
+- **Sound** — Turns on the music on the home and Pong pages, and the sound effects for menu clicks, typing, bat movement, bounces, the serve countdown, points and the end of the game. Sound is off by default. On iPhones, it plays even when the ring/silent switch is set to silent.
+
+Your choices are saved in the browser, and the theme and CRT setting are applied before the page first appears, so the page doesn't flash the wrong look.
 
 ## How It Works
 
@@ -33,8 +43,8 @@ Retro Squares is a collection of real-time, two-player retro games with a green-
 
 ```
 src/
-  routes/          Home page (index.tsx) and the Pong game (pong.tsx)
-  components/      Game menu and shared buttons
+  routes/          Root layout and not-found page (__root.tsx), home page (index.tsx) and the Pong game (pong.tsx)
+  components/      Game menu, theme/CRT/sound toggles, sound effects and music, shared buttons
   hooks/           Room connection, WebRTC peer link, clock sync, bat and ball movement
   server/          GameRoom Durable Object, message types and update parsing
   server.ts        Worker entry: ICE servers, WebSocket routing, app handler
@@ -91,3 +101,4 @@ Without these, only STUN is used, and players who can't connect directly play th
 - [Tailwind CSS](https://tailwindcss.com/) v4
 - Cloudflare Workers and Durable Objects, through the Cloudflare Vite plugin
 - WebRTC data channels for peer-to-peer game updates
+- Web Audio API for music and sound effects, generated in the browser with no audio files
