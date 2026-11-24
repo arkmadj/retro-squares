@@ -17,7 +17,7 @@ Retro Squares is a collection of real-time, two-player retro games with a retro 
 
 1. Open the home page and press **Play**, or go to `/pong`.
 2. Press **Create room** and share the link or the room code with a second player (the copy button puts the code on your clipboard). They can open the link, or press **Join room** and enter the code or paste the link. Codes aren't case-sensitive, and spaces, hyphens and `%20` or `+` from a copied link are ignored.
-3. Move your bat with `←` / `→` or `A` / `D`. On touch devices, hold the on-screen `←` / `→` buttons.
+3. Move your bat with `←` / `→` or `A` / `D`. On touch devices, hold the on-screen `←` / `→` buttons. They only work while the game is in play.
 4. When a player misses the ball, the other player scores a point. The first to 5 points wins, and both players press **Rematch** to start a new game.
 5. Press **Leave room** at any time to go back to the menu. During a game you have to press it twice, because leaving ends the game for your opponent.
 
@@ -73,16 +73,17 @@ Without these, only STUN is used, and players who can't connect directly play th
 
 ## Scripts
 
-| Command              | Description                                   |
-| -------------------- | --------------------------------------------- |
-| `npm run dev`        | Start the dev server on port 3000             |
-| `npm run build`      | Build for production                          |
-| `npm run preview`    | Preview the production build                  |
-| `npm run deploy`     | Build and deploy to Cloudflare Workers        |
-| `npm run lint`       | Run ESLint                                    |
-| `npm run format`     | Format with Prettier and fix lint issues      |
-| `npm run check`      | Check formatting                              |
-| `npm run cf-typegen` | Regenerate Worker types from `wrangler.jsonc` |
+| Command                   | Description                                    |
+| ------------------------- | ---------------------------------------------- |
+| `npm run dev`             | Start the dev server on port 3000              |
+| `npm run build`           | Build for production                           |
+| `npm run preview`         | Preview the production build                   |
+| `npm run generate-routes` | Regenerate the route tree (`routeTree.gen.ts`) |
+| `npm run deploy`          | Build and deploy to Cloudflare Workers         |
+| `npm run lint`            | Run ESLint                                     |
+| `npm run format`          | Format with Prettier and fix lint issues       |
+| `npm run check`           | Check formatting                               |
+| `npm run cf-typegen`      | Regenerate Worker types from `wrangler.jsonc`  |
 
 ## Deploying
 
