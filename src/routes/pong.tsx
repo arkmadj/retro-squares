@@ -412,7 +412,6 @@ function Pong() {
     ready,
     serve,
     score,
-    direct,
     now,
     sendBat,
     sendBall,
