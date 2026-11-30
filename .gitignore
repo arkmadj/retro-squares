@@ -12,3 +12,4 @@ dist-ssr
 .dev.vars
 __unconfig*
 todos.json
+.idea/
