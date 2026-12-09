@@ -18,8 +18,9 @@ Retro Squares is a collection of real-time, two-player retro games with a retro 
 1. Open the home page and press **Play**, or go to `/pong`.
 2. Press **Create room** and share the link or the room code with a second player (the copy button puts the code on your clipboard). They can open the link, or press **Join room** and enter the code or paste the link. Codes aren't case-sensitive, and spaces, hyphens and `%20` or `+` from a copied link are ignored.
 3. Move your bat with `←` / `→` or `A` / `D`. On touch devices, hold the on-screen `←` / `→` buttons. They only work while the game is in play.
-4. When a player misses the ball, the other player scores a point. The first to 5 points wins, and both players press **Rematch** to start a new game.
-5. Press **Leave room** at any time to go back to the menu. During a game you have to press it twice, because leaving ends the game for your opponent.
+4. Each round starts with a countdown and a serve from the centre. The serve always goes to the player who created the room: it bounces off their left wall and reaches the centre of their side, where their bat starts.
+5. When a player misses the ball, the other player scores a point. The first to 5 points wins, and both players press **Rematch** to start a new game.
+6. Press **Leave room** at any time to go back to the menu. During a game you have to press it twice, because leaving ends the game for your opponent.
 
 ## Settings
 
