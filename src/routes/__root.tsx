@@ -3,6 +3,7 @@ import {
   Link,
   Scripts,
   createRootRoute,
+  rootRouteId,
 } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
@@ -14,7 +15,7 @@ import { THEME_INIT_SCRIPT, ThemeToggle } from '#/components/ThemeToggle'
 import appCss from '../styles.css?url'
 
 export const Route = createRootRoute({
-  head: () => ({
+  head: ({ matches }) => ({
     meta: [
       {
         charSet: 'utf-8',
@@ -24,7 +25,13 @@ export const Route = createRootRoute({
         content: 'width=device-width, initial-scale=1',
       },
       {
-        title: 'Retro Squares',
+        // Every page adds its own route to the matches, so the root route is
+        // last only on a bad address. Deciding it here means the server sends
+        // the 404 with this title too
+        title:
+          matches.at(-1)?.routeId === rootRouteId
+            ? 'Page not found · Retro Squares'
+            : 'Retro Squares',
       },
     ],
     links: [

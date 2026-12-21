@@ -23,6 +23,7 @@ import type { LocalBallState } from '#/hooks/useBallMovement'
 import { useBatControls, useRemoteBat } from '#/hooks/useBatControls'
 import { useGameRoom } from '#/hooks/useGameRoom'
 import type { RoomStatus } from '#/hooks/useGameRoom'
+import { usePongTabTitle } from '#/hooks/usePongTabTitle'
 import type { BallState, BatState, Direction, Score } from '#/server/messages'
 import { COUNTDOWN, WIN_SCORE } from '#/server/updates'
 
@@ -64,6 +65,11 @@ export const Route = createFileRoute('/pong')({
         : search.room
     return { room: isRoomId(room) ? room : undefined }
   },
+  // The address alone says this is Pong, so the router owns this title and the
+  // server sends it, while the room's state comes later from the hook
+  head: () => ({
+    meta: [{ title: 'Pong · Retro Squares' }],
+  }),
   component: Pong,
 })
 
@@ -454,6 +460,7 @@ function Pong() {
   const gameOver = status === 'paired' && winner !== null
   const gameInProgress =
     status === 'paired' && !gameOver && score.self + score.opponent > 0
+  usePongTabTitle(status, ready, score, winner)
 
   const inRoom = room !== undefined
   // Leaving now would end a game the opponent is part of
