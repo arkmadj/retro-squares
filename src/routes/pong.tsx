@@ -158,6 +158,8 @@ function CopyLinkButton() {
   return (
     <Button
       variant="primary"
+      // While waiting, sharing the link is the next step, so the menu focuses it
+      data-autofocus
       onClick={copy}
       aria-live="polite"
       className="text-sm px-4 py-2"
@@ -356,6 +358,8 @@ function LobbyMenu({ open, onEnter }: LobbyMenuProps) {
         <>
           <Button
             variant="primary"
+            // The lobby focuses Create room, the usual way to start a game
+            data-autofocus
             onClick={() => onEnter(createRoomId())}
             className="text-sm px-4 py-2"
           >
@@ -592,6 +596,8 @@ function Pong() {
             {status === 'paired' && !ready.self && (
               <Button
                 variant="primary"
+                // Once paired, Ready (or Rematch) is the only step left, so it gets focus
+                data-autofocus
                 onClick={sendReady}
                 className="text-sm px-4 py-2"
               >

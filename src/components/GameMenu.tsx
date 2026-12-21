@@ -1,4 +1,5 @@
-import { Children, useEffect, useRef, useState } from 'react'
+// useLayoutEffect lets a menu move focus before the browser paints it
+import { Children, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, MouseEvent, ReactNode } from 'react'
 import { CrtIconToggle } from '#/components/CrtToggle'
 import { SoundToggle, playClick } from '#/components/SoundToggle'
@@ -42,6 +43,24 @@ const playContentClick = (event: MouseEvent) => {
 
 export function GameMenu({ open = true, ...content }: GameMenuProps) {
   const [mounted, setMounted] = useState(open)
+  // The dialog element, so the effect below can look inside it and focus it
+  const menuRef = useRef<HTMLDivElement | null>(null)
+  // Runs after every render, so the menu takes back focus whenever the page has
+  // lost it: when the menu opens, or when the focused button disappears
+  useLayoutEffect(() => {
+    const menu = menuRef.current
+    // A closed menu, or the countdown, which has nothing to press, leaves focus alone
+    if (!open || !menu?.querySelector('.game-menu-item button')) return
+    const active = document.activeElement
+    // The button marked as the next thing to press, if this menu has one
+    const action = menu.querySelector<HTMLElement>('[data-autofocus]')
+    // Lost: on the page itself, or still on a button in a menu that is closing
+    const lost = active === document.body || !!active?.closest('[inert]')
+    // Focus anywhere else, such as the theme menu, is left where it is. Without a
+    // main action the menu itself holds focus, so a second Enter can't land on
+    // Leave room; it hands focus on as soon as a main action appears
+    if (lost || (active === menu && action)) (action ?? menu).focus()
+  })
   // Last content shown while open, kept on screen during the exit animation
   const lastContent = useRef(content)
   useEffect(() => {
@@ -60,15 +79,20 @@ export function GameMenu({ open = true, ...content }: GameMenuProps) {
 
   return (
     <div
+      // Lets the effect above find this menu
+      ref={menuRef}
       role="dialog"
       aria-label={title}
+      // Lets the menu itself hold focus, while keeping it out of the Tab order
+      tabIndex={-1}
       data-state={open ? 'open' : 'closed'}
       inert={!open}
       onAnimationEnd={(event) => {
         if (!open && event.target === event.currentTarget) setMounted(false)
       }}
       style={{ '--menu-items': hasChildren ? 3 : 2 } as CSSProperties}
-      className="game-menu absolute inset-0 z-10 flex items-center justify-center bg-black/80 p-4 text-center font-mono text-green-500"
+      // outline-none: a focused menu doesn't draw a ring around the whole board
+      className="game-menu absolute inset-0 outline-none z-10 flex items-center justify-center bg-black/80 p-4 text-center font-mono text-green-500"
     >
       <div className="game-menu-panel relative flex w-full flex-col items-center gap-4 bg-black/90 px-4 py-6 outline outline-green-500">
         <h2
