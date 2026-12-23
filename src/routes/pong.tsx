@@ -23,6 +23,7 @@ import type { LocalBallState } from '#/hooks/useBallMovement'
 import { useBatControls, useRemoteBat } from '#/hooks/useBatControls'
 import { useGameRoom } from '#/hooks/useGameRoom'
 import type { RoomStatus } from '#/hooks/useGameRoom'
+import { usePongTabTitle } from '#/hooks/usePongTabTitle'
 import type { BallState, BatState, Direction, Score } from '#/server/messages'
 import { COUNTDOWN, WIN_SCORE } from '#/server/updates'
 
@@ -64,6 +65,11 @@ export const Route = createFileRoute('/pong')({
         : search.room
     return { room: isRoomId(room) ? room : undefined }
   },
+  // The address alone says this is Pong, so the router owns this title and the
+  // server sends it, while the room's state comes later from the hook
+  head: () => ({
+    meta: [{ title: 'Pong · Retro Squares' }],
+  }),
   component: Pong,
 })
 
@@ -152,6 +158,8 @@ function CopyLinkButton() {
   return (
     <Button
       variant="primary"
+      // While waiting, sharing the link is the next step, so the menu focuses it
+      data-autofocus
       onClick={copy}
       aria-live="polite"
       className="text-sm px-4 py-2"
@@ -350,6 +358,8 @@ function LobbyMenu({ open, onEnter }: LobbyMenuProps) {
         <>
           <Button
             variant="primary"
+            // The lobby focuses Create room, the usual way to start a game
+            data-autofocus
             onClick={() => onEnter(createRoomId())}
             className="text-sm px-4 py-2"
           >
@@ -454,6 +464,7 @@ function Pong() {
   const gameOver = status === 'paired' && winner !== null
   const gameInProgress =
     status === 'paired' && !gameOver && score.self + score.opponent > 0
+  usePongTabTitle(status, ready, score, winner)
 
   const inRoom = room !== undefined
   // Leaving now would end a game the opponent is part of
@@ -567,7 +578,7 @@ function Pong() {
                 )}
                 {gameInProgress && (
                   <span>
-                    Score: you {score.self} – {score.opponent} opponent
+                    Score: you {score.self} - {score.opponent} opponent
                   </span>
                 )}
                 {status === 'paired' && !gameOver && (
@@ -585,6 +596,8 @@ function Pong() {
             {status === 'paired' && !ready.self && (
               <Button
                 variant="primary"
+                // Once paired, Ready (or Rematch) is the only step left, so it gets focus
+                data-autofocus
                 onClick={sendReady}
                 className="text-sm px-4 py-2"
               >

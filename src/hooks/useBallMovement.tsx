@@ -43,6 +43,11 @@ const SNAP_DISTANCE = 0.2
 // milliseconds. Catching up then finishes before the ball reaches a bat.
 const CATCH_UP_RATE = 3
 const MAX_CATCH_UP = 500
+// Background tabs run timers about once a second at best, so a hidden tab
+// gains nothing by waiting less. It checks at least this often because the
+// opponent's hits arrive through receiveBall, which replaces the trajectory
+// without calling this hook.
+const HIDDEN_CHECK = 1000
 
 export const setBallPosition = (ball: HTMLElement, { x, y }: BallPosition) => {
   const container = ball.parentElement
@@ -214,6 +219,10 @@ export const useBallMovement = ({
 
       if (
         bottomBat &&
+        // A ball judged a miss in the background stays a miss. The first frame
+        // after coming back sweeps from where the ball was before the tab was
+        // hidden, and would otherwise count the same ball as a hit too.
+        !missed &&
         state.dy > 0 &&
         from.y + ry <= bottomBat.bottom &&
         position.y + ry >= bottomBat.top &&
@@ -303,8 +312,104 @@ export const useBallMovement = ({
       setBallPosition(ball, displayed)
     }
 
+    // A background tab gets no animation frames, and only this player can
+    // judge their own bat, so the ball would wait there for both players.
+    // Running tick from a timer wouldn't fix it: at about once a second it
+    // would sweep past the bat and judge the ball from the wrong place. The
+    // trajectory says exactly when the ball gets there, so work that out and
+    // judge it then.
+    let timer: ReturnType<typeof setTimeout> | undefined
+    // One timer at a time, never more than HIDDEN_CHECK ahead, so a new
+    // trajectory from the opponent is picked up while the ball is far away
+    const plan = (delay: number) => {
+      clearTimeout(timer)
+      timer = setTimeout(
+        judgeHidden,
+        Math.min(HIDDEN_CHECK, Math.max(0, delay)),
+      )
+    }
+
+    function judgeHidden() {
+      // The frames judge while the tab is visible, and a missed ball is done
+      if (!document.hidden || missed) return
+      const state = ballState.current
+      const container = ball?.parentElement
+      const bat = bottomBatRef.current
+      // Nothing to judge yet: no ball, or it's heading for the opponent
+      if (!state || !container || !bat || state.dy <= 0) {
+        plan(HIDDEN_CHECK)
+        return
+      }
+      // Measured the same way as in tick, so both paths judge the same ball
+      const screen = container.getBoundingClientRect()
+      const geometry: Geometry = {
+        rx: ball.offsetWidth / 2 / screen.width,
+        ry: ball.offsetHeight / 2 / screen.height,
+        aspect: screen.height / screen.width,
+      }
+      const bounds = getBounds(bat, screen)
+      // The ball's height changes at a constant rate (the walls only turn it
+      // sideways), so the time it reaches a height follows from the trajectory
+      const timeAt = (y: number) =>
+        state.t + ((y - state.y) / (state.dy * speed)) * 1000
+      const t = now()
+      const reach = timeAt(bounds.top - geometry.ry)
+      // Not there yet: wake when it should be
+      if (t < reach) {
+        plan(reach - t)
+        return
+      }
+      // Judged where the ball was when it got there, not when the timer woke.
+      // The hit is sent with that time, so the opponent's game works out the
+      // same ball instead of one that starts somewhere it never was and jumps.
+      const position = positionAt(state, reach, speed, geometry)
+      // The same hit rule as tick. Keys don't reach a hidden tab, so the bat is
+      // where it was left, and it still returns a ball that reaches it. A
+      // trajectory that started past the bat can't be hit.
+      if (
+        reach >= state.t &&
+        position.x + geometry.rx >= bounds.left &&
+        position.x - geometry.rx <= bounds.right
+      ) {
+        const angle = bounceAngle(position.x, bounds)
+        emit({
+          seq: state.seq + 1,
+          x: position.x,
+          y: bounds.top - geometry.ry,
+          dx: Math.sin(angle),
+          dy: -Math.cos(angle),
+          t: reach,
+        })
+        // The hit raises seq, so neither path judges this ball again
+        plan(HIDDEN_CHECK)
+        return
+      }
+      // A miss is sent once the ball is past the edge, as tick does
+      const gone = timeAt(0.5 + geometry.ry)
+      if (t < gone) {
+        plan(gone - t)
+        return
+      }
+      // Shared with tick, so the ball is judged once whichever path gets there
+      missed = true
+      onMissRef.current?.()
+    }
+
+    // Hiding starts the timer straight away, in case the ball is already due.
+    // Coming back hands judging back to the frames, which skip a judged ball.
+    const onVisibility = () => {
+      if (document.hidden) plan(0)
+      else clearTimeout(timer)
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    // A round can start while the tab is already in the background
+    if (document.hidden) plan(0)
+
     return () => {
       cancelAnimationFrame(frame)
+      // A timer left running would judge a ball from a round that has ended
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', onVisibility)
       ballState.current = null
     }
   }, [active, serve, ballRef, topBatRef, bottomBatRef, ballState, now, speed])
