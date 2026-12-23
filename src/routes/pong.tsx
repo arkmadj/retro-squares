@@ -578,7 +578,7 @@ function Pong() {
                 )}
                 {gameInProgress && (
                   <span>
-                    Score: you {score.self} – {score.opponent} opponent
+                    Score: you {score.self} - {score.opponent} opponent
                   </span>
                 )}
                 {status === 'paired' && !gameOver && (
